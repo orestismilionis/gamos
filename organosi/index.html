@@ -47,7 +47,7 @@
 <section id="view-overview" aria-labelledby="tab-overview" class="stack">
   <div class="tiles">
     <a class="tile" href="#tasks"><span>Εργασίες</span><b id="ovTasks">0 από 0</b><div class="bar thin"><i id="ovTasksBar"></i></div><small id="ovTasksSub"></small></a>
-    <a class="tile" href="#guests"><span>Καλεσμένοι που έρχονται</span><b id="ovGuests">0 από 0</b><div class="bar thin"><i id="ovGuestsBar"></i></div><small id="ovGuestsSub"></small></a>
+    <a class="tile" href="#guests"><span>Καλεσμένοι που επιβεβαίωσαν</span><b id="ovGuests">0 από 0</b><div class="bar thin"><i id="ovGuestsBar"></i></div><small id="ovGuestsSub"></small></a>
     <a class="tile" href="#seating"><span>Με θέση σε τραπέζι</span><b id="ovSeats">0 από 0</b><div class="bar thin"><i id="ovSeatsBar"></i></div><small id="ovSeatsSub"></small></a>
     <a class="tile" href="#budget"><span>Προγραμματισμένα έξοδα</span><b id="ovBudget">0 €</b><div class="bar thin" id="ovBudgetBarBox"><i id="ovBudgetBar"></i></div><small id="ovBudgetSub"></small></a>
     <a class="tile" href="#vendors"><span>Επαγγελματίες που κλείστηκαν</span><b id="ovVendors">0 από 0</b><div class="bar thin"><i id="ovVendorsBar"></i></div><small id="ovVendorsSub"></small></a>
@@ -86,29 +86,26 @@
 <section id="view-guests" aria-labelledby="tab-guests" class="stack" hidden>
   <div class="tiles">
     <div class="tile"><span>Καλεσμένα άτομα</span><b id="gTotal">0</b><small id="gParties"></small></div>
-    <div class="tile good"><span>Έρχονται</span><b id="gYes">0</b></div>
+    <div class="tile good"><span>Επιβεβαίωσαν</span><b id="gYes">0</b></div>
     <div class="tile"><span>Εκκρεμούν</span><b id="gPending">0</b></div>
-    <div class="tile"><span>Δεν έρχονται</span><b id="gNo">0</b></div>
-    <div class="tile"><span>Διανυκτέρευση</span><b id="gStay">0</b><small>άτομα, χωρίς όσους αρνήθηκαν</small></div>
   </div>
   <div class="filters">
     <input class="local" id="gSearch" type="search" placeholder="Αναζήτηση ονόματος" aria-label="Αναζήτηση ονόματος">
-    <select class="local" id="gFilterRsvp" aria-label="Φίλτρο απάντησης"><option value="">Όλες οι απαντήσεις</option><option value="pending">Εκκρεμεί</option><option value="yes">Έρχεται</option><option value="no">Δεν έρχεται</option></select>
-    <select class="local" id="gFilterSide" aria-label="Φίλτρο πλευράς"><option value="">Όλες οι πλευρές</option><option value="groom">Γαμπρού</option><option value="bride">Νύφης</option><option value="both">Κοινοί</option></select>
+    <select class="local" id="gFilterRsvp" aria-label="Φίλτρο επιβεβαίωσης"><option value="">Όλοι</option><option value="yes">Επιβεβαίωσαν</option><option value="pending">Εκκρεμούν</option></select>
     <span class="meta" id="gShown"></span>
   </div>
   <div class="l-guests"><div class="head" id="guestHead" aria-hidden="true"></div><div class="rows" id="guestList"></div></div>
-  <p class="empty" id="guestEmpty" hidden>Δεν υπάρχουν καλεσμένοι ακόμη. Κάθε γραμμή είναι μία πρόσκληση, για παράδειγμα μια οικογένεια.</p>
-  <div class="actions"><button class="primary" id="addGuest" type="button" disabled>Προσθήκη πρόσκλησης</button></div>
+  <p class="empty" id="guestEmpty" hidden>Δεν υπάρχουν καλεσμένοι ακόμη. Γράψτε ένα όνομα ανά γραμμή και τσεκάρετε το +1 αν έρχεται με συνοδό.</p>
+  <div class="actions"><button class="primary" id="addGuest" type="button" disabled>Προσθήκη καλεσμένου</button></div>
   <div class="stack" style="gap:8px">
-    <label class="hint" for="bulk">Μαζική προσθήκη: ένα όνομα ή μια οικογένεια ανά γραμμή.</label>
-    <textarea class="local" id="bulk" rows="3" placeholder="Οικ. Παπαδόπουλου&#10;Μαρία Γεωργίου"></textarea>
+    <label class="hint" for="bulk">Μαζική προσθήκη: ένα όνομα ανά γραμμή.</label>
+    <textarea class="local" id="bulk" rows="3" placeholder="Γιώργος Παπαδόπουλος&#10;Μαρία Γεωργίου"></textarea>
     <div class="actions"><button id="bulkAdd" type="button" disabled>Προσθήκη ονομάτων</button></div>
   </div>
 </section>
 
 <section id="view-seating" aria-labelledby="tab-seating" class="stack" hidden>
-  <p class="hint">Σύρετε ένα όνομα σε τραπέζι, ή πατήστε το όνομα και μετά το τραπέζι. Εμφανίζονται όσοι δεν έχουν αρνηθεί. Ο αριθμός δίπλα στο όνομα είναι τα άτομα της πρόσκλησης.</p>
+  <p class="hint">Σύρετε ένα όνομα σε τραπέζι, ή πατήστε το όνομα και μετά το τραπέζι. Το «+1» δίπλα σε ένα όνομα σημαίνει ότι έρχεται με συνοδό και πιάνει δύο θέσεις.</p>
   <div class="board" id="board"></div>
   <div class="actions"><button id="copySeating" type="button">Αντιγραφή λίστας τραπεζιών</button><span class="hint" id="copyMsg" role="status"></span></div>
   <h2>Τραπέζια</h2>

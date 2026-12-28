@@ -289,7 +289,7 @@ function start(){
     topics=d&&d.ntfy||{};if(me)setVal($('ntfyTopic'),topics[me.uid]||'');paintSummary();paintOverview();applyWrite()},dead)}
 function dead(e){clearTimeout(loadTimer);
   if(e&&e.code==='permission-denied'){$('app').hidden=true;$('gate').hidden=false;$('signIn').hidden=true;$('gateOut').hidden=false;
-    $('gateMsg').textContent='Ο λογαριασμός '+(me&&me.email||'')+' δεν έχει πρόσβαση σε αυτή την οργάνωση. Συνδεθείτε με άλλον λογαριασμό.';return}
+    $('gateMsg').textContent='Ο λογαριασμός '+(me&&me.email||'')+' δεν έχει πρόσβαση σε αυτή την οργάνωση. Το email πρέπει να είναι γραμμένο ακριβώς έτσι στους κανόνες του Firebase. Αλλιώς συνδεθείτε με άλλον λογαριασμό.';return}
   setStatus('Η σύνδεση με τα δεδομένα διακόπηκε. Ανοίξτε ξανά τη σελίδα.',true);db=null;applyWrite()}
 refresh();
 /* ---------- ntfy settings ---------- */
@@ -308,7 +308,8 @@ $('signIn').addEventListener('click',function(){auth.signInWithPopup(new firebas
   $('gateMsg').textContent=c==='auth/unauthorized-domain'?'Η διεύθυνση αυτής της σελίδας δεν έχει δηλωθεί στο Firebase (Authentication, Settings, Authorized domains).':
     c==='auth/popup-blocked'?'Ο browser μπλόκαρε το παράθυρο σύνδεσης. Επιτρέψτε τα αναδυόμενα παράθυρα και δοκιμάστε ξανά.':
     c==='auth/operation-not-allowed'?'Η σύνδεση με Google δεν έχει ενεργοποιηθεί στο Firebase.':
-    c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Η σύνδεση ακυρώθηκε. Δοκιμάστε ξανά.':'Η σύνδεση απέτυχε. Δοκιμάστε ξανά.'})});
+    c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Η σύνδεση ακυρώθηκε. Δοκιμάστε ξανά.':
+    'Η σύνδεση απέτυχε. Αν ανοίξατε τη σελίδα μέσα από άλλη εφαρμογή (Viber, Messenger, Instagram), ανοίξτε τη στο Safari ή στο Chrome. Κωδικός: '+(c||'άγνωστος')})});
 function out(){flush();auth.signOut().then(function(){location.reload()})}
 $('signOut').addEventListener('click',out);$('gateOut').addEventListener('click',out);
 var started=false;

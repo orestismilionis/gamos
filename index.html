@@ -4,19 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Γάμος στα Πράμαντα</title>
-<style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eaf2fb;color:#12233b;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}
-h1{font:400 2rem/1.2 Georgia,serif;margin:0 0 8px}
-p{margin:0 0 16px;color:#55657c}
-a{color:#1d5fb0}
-</style>
+<meta name="theme-color" content="#1d5fb0">
+<title>Διαμονή για τον γάμο στα Πράμαντα</title>
+<link rel="icon" href="organosi/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=GFS+Didot&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="site.css?v=202612282305">
 </head>
 <body>
 <main>
-<h1>Γάμος στα Πράμαντα</h1>
-<p>Σάββατο 28 Αυγούστου 2027</p>
-<p><a href="organosi/">Οργάνωση (για το ζευγάρι)</a></p>
+
+<header class="hero">
+  <div>
+    <p class="kicker">Γάμος στα Πράμαντα</p>
+    <h1>Πού θα μείνετε</h1>
+  </div>
+  <dl>
+    <dt>Άφιξη</dt><dd>Παρασκευή 27 Αυγούστου 2027</dd>
+    <dt>Γάμος</dt><dd>Σάββατο 28 Αυγούστου 2027</dd>
+    <dt>Αναχώρηση</dt><dd>Κυριακή 29 Αυγούστου 2027</dd>
+  </dl>
+</header>
+<p class="lead">Τα καταλύματα που προτείνουμε στα Πράμαντα και στα γύρω χωριά των Τζουμέρκων. Κλείστε απευθείας με το κατάλυμα, από το τηλέφωνο ή την ιστοσελίδα του.</p>
+
+<p class="note" id="status" role="status" hidden></p>
+<p class="note pick" id="pickNote" hidden></p>
+
+<section id="mapBox" aria-label="Χάρτης καταλυμάτων" hidden>
+  <div id="map"></div>
+  <p class="legend"><span class="dot good"></span>Διαθέσιμα <span class="dot warn"></span>Τελευταία δωμάτια <span class="dot bad"></span>Πλήρες <span class="dot wed"></span>Ο γάμος</p>
+</section>
+
+<div class="bar">
+  <span class="sum" id="sum"></span>
+  <div class="right">
+    <label for="onlyFree"><input type="checkbox" id="onlyFree"> Μόνο με ελεύθερα δωμάτια</label>
+    <label for="sort">Ταξινόμηση
+      <select id="sort">
+        <option value="free">Πρώτα τα διαθέσιμα</option>
+        <option value="near">Πιο κοντά στην πλατεία</option>
+        <option value="price">Χαμηλότερη τιμή</option>
+      </select>
+    </label>
+    <button type="button" id="manageBtn" aria-pressed="false" hidden>Διαχείριση</button>
+  </div>
+</div>
+
+<section id="guest" aria-label="Καταλύματα">
+  <div class="grid" id="list"></div>
+  <p class="empty" id="empty">Τα καταλύματα θα ανακοινωθούν σύντομα.</p>
+</section>
+
+<section id="manage" aria-label="Διαχείριση καταλυμάτων" hidden>
+  <div class="mrows">
+    <div class="actions"><button class="primary" type="button" id="addHotel" disabled>Προσθήκη καταλύματος</button>
+      <button type="button" id="pickWedding">Ορισμός του σημείου του γάμου στον χάρτη</button></div>
+    <div class="mrows" id="mlist"></div>
+    <p class="empty" id="mempty" hidden>Δεν έχετε προσθέσει κατάλυμα ακόμη.</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <span id="who"></span>
+  <button type="button" id="signIn" class="linkish">Σύνδεση διαχείρισης</button>
+  <button type="button" id="signOut" class="linkish" hidden>Αποσύνδεση</button>
+  <a id="orgLink" href="organosi/" hidden>Οργάνωση γάμου</a>
+</footer>
+
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="organosi/config.js?v=202612282305"></script>
+<script src="site.js?v=202612282305"></script>
 </body>
 </html>

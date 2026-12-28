@@ -10,5 +10,10 @@ service cloud.firestore {
     match /weddings/main/{document=**} {
       allow read, write: if isCouple();
     }
+    // Τα καταλύματα τα διαβάζουν όλοι οι καλεσμένοι, χωρίς σύνδεση. Τα αλλάζει μόνο το ζευγάρι.
+    match /public/main/{document=**} {
+      allow read: if true;
+      allow write: if isCouple();
+    }
   }
 }

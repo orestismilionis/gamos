@@ -26,7 +26,7 @@ function pct(a,b){return b>0?Math.min(100,100*a/b)+'%':'0%'}
   else{$('daysLabel').textContent='Ο γάμος έγινε στις 28 Αυγούστου 2027'}})();
 var VIEWS=['overview','tasks','guests','budget','vendors'];
 function showView(){var v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='overview';
-  VIEWS.forEach(function(x){$('view-'+x).hidden=x!==v;var t=$('tab-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+  VIEWS.forEach(function(x){var s=$('view-'+x),t=$('tab-'+x);if(s)s.hidden=x!==v;if(!t)return;if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
 addEventListener('hashchange',showView);showView();
 
 var statusEl=$('status');

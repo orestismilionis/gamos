@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Οργάνωση γάμου</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d5fb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Γάμος">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=GFS+Didot&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div>
+    <h1>Οργάνωση γάμου</h1>
+    <p>Πράμαντα · Σάββατο 28 Αυγούστου 2027</p>
+  </div>
+  <div class="count"><b id="days"></b><span id="daysLabel"></span></div>
+</header>
+
+<section id="gate" class="stack gate">
+  <p id="gateMsg">Συνδεθείτε με τον λογαριασμό Google σας για να δείτε την οργάνωση του γάμου.</p>
+  <div class="actions"><button class="primary" id="signIn" type="button">Σύνδεση με Google</button><button id="gateOut" type="button" hidden>Αλλαγή λογαριασμού</button></div>
+</section>
+
+<div id="app" class="stack" hidden>
+<div class="userbar"><span id="who"></span><button id="signOut" type="button">Αποσύνδεση</button></div>
+
+<nav class="tabs" aria-label="Ενότητες">
+  <a href="#overview" id="tab-overview">Σύνοψη</a>
+  <a href="#tasks" id="tab-tasks">Εργασίες</a>
+  <a href="#guests" id="tab-guests">Καλεσμένοι</a>
+  <a href="#seating" id="tab-seating">Σχέδιο θέσεων</a>
+  <a href="#budget" id="tab-budget">Έξοδα</a>
+  <a href="#vendors" id="tab-vendors">Επαγγελματίες</a>
+</nav>
+<p class="note" id="status" role="status">Φόρτωση δεδομένων…</p>
+
+<section id="view-overview" aria-labelledby="tab-overview" class="stack">
+  <div class="tiles">
+    <a class="tile" href="#tasks"><span>Εργασίες</span><b id="ovTasks">0 από 0</b><div class="bar thin"><i id="ovTasksBar"></i></div><small id="ovTasksSub"></small></a>
+    <a class="tile" href="#guests"><span>Καλεσμένοι που έρχονται</span><b id="ovGuests">0 από 0</b><div class="bar thin"><i id="ovGuestsBar"></i></div><small id="ovGuestsSub"></small></a>
+    <a class="tile" href="#seating"><span>Με θέση σε τραπέζι</span><b id="ovSeats">0 από 0</b><div class="bar thin"><i id="ovSeatsBar"></i></div><small id="ovSeatsSub"></small></a>
+    <a class="tile" href="#budget"><span>Προγραμματισμένα έξοδα</span><b id="ovBudget">0 €</b><div class="bar thin" id="ovBudgetBarBox"><i id="ovBudgetBar"></i></div><small id="ovBudgetSub"></small></a>
+    <a class="tile" href="#vendors"><span>Επαγγελματίες που κλείστηκαν</span><b id="ovVendors">0 από 0</b><div class="bar thin"><i id="ovVendorsBar"></i></div><small id="ovVendorsSub"></small></a>
+  </div>
+  <h2>Επόμενες εργασίες</h2>
+  <ul class="next" id="ovNext"></ul>
+  <p class="empty" id="ovNextEmpty">Δεν υπάρχουν εκκρεμείς εργασίες με προθεσμία.</p>
+  <details class="box" id="notifyBox">
+    <summary>Ειδοποιήσεις στο κινητό</summary>
+    <div class="stack" style="gap:10px;margin-top:10px">
+      <p class="hint">Εγκαταστήστε την εφαρμογή ntfy στο κινητό σας και γραφτείτε σε ένα κανάλι με όνομα που δεν μαντεύεται. Γράψτε το ίδιο όνομα εδώ. Κάθε ένας βάζει το δικό του κανάλι από τη δική του σύνδεση, και ειδοποιείται μόνο για τις αλλαγές του άλλου. Τα μηνύματα περνούν από την υπηρεσία ntfy.sh και δεν περιέχουν τηλέφωνα ή ποσά.</p>
+      <div class="filters">
+        <input class="local" id="ntfyTopic" type="text" placeholder="Το κανάλι μου" aria-label="Το κανάλι μου" autocomplete="off">
+        <button id="ntfyRandom" type="button">Τυχαίο όνομα</button>
+        <button id="ntfySave" type="button">Αποθήκευση</button>
+        <button id="ntfyTest" type="button">Δοκιμή</button>
+      </div>
+      <p class="hint" id="ntfyMsg" role="status"></p>
+    </div>
+  </details>
+</section>
+
+<section id="view-tasks" aria-labelledby="tab-tasks" class="stack" hidden>
+  <div class="filters">
+    <button type="button" data-f="all" aria-pressed="true" id="f-all">Όλες</button>
+    <button type="button" data-f="open" aria-pressed="false" id="f-open">Εκκρεμείς</button>
+    <button type="button" data-f="done" aria-pressed="false" id="f-done">Ολοκληρωμένες</button>
+    <span class="meta" id="taskMeta"></span>
+  </div>
+  <div class="l-tasks"><div class="rows" id="taskList" data-filter="all"></div></div>
+  <p class="empty" id="taskEmpty" hidden>Δεν υπάρχουν εργασίες ακόμη. Γράψτε τη δική σας ή ξεκινήστε από την προτεινόμενη λίστα.</p>
+  <div class="actions"><button class="primary" id="addTask" type="button" disabled>Προσθήκη εργασίας</button>
+    <button id="seedTasks" type="button" hidden>Προσθήκη προτεινόμενων εργασιών</button></div>
+</section>
+
+<section id="view-guests" aria-labelledby="tab-guests" class="stack" hidden>
+  <div class="tiles">
+    <div class="tile"><span>Καλεσμένα άτομα</span><b id="gTotal">0</b><small id="gParties"></small></div>
+    <div class="tile good"><span>Έρχονται</span><b id="gYes">0</b></div>
+    <div class="tile"><span>Εκκρεμούν</span><b id="gPending">0</b></div>
+    <div class="tile"><span>Δεν έρχονται</span><b id="gNo">0</b></div>
+    <div class="tile"><span>Διανυκτέρευση</span><b id="gStay">0</b><small>άτομα, χωρίς όσους αρνήθηκαν</small></div>
+  </div>
+  <div class="filters">
+    <input class="local" id="gSearch" type="search" placeholder="Αναζήτηση ονόματος" aria-label="Αναζήτηση ονόματος">
+    <select class="local" id="gFilterRsvp" aria-label="Φίλτρο απάντησης"><option value="">Όλες οι απαντήσεις</option><option value="pending">Εκκρεμεί</option><option value="yes">Έρχεται</option><option value="no">Δεν έρχεται</option></select>
+    <select class="local" id="gFilterSide" aria-label="Φίλτρο πλευράς"><option value="">Όλες οι πλευρές</option><option value="groom">Γαμπρού</option><option value="bride">Νύφης</option><option value="both">Κοινοί</option></select>
+    <span class="meta" id="gShown"></span>
+  </div>
+  <div class="l-guests"><div class="head" id="guestHead" aria-hidden="true"></div><div class="rows" id="guestList"></div></div>
+  <p class="empty" id="guestEmpty" hidden>Δεν υπάρχουν καλεσμένοι ακόμη. Κάθε γραμμή είναι μία πρόσκληση, για παράδειγμα μια οικογένεια.</p>
+  <div class="actions"><button class="primary" id="addGuest" type="button" disabled>Προσθήκη πρόσκλησης</button></div>
+  <div class="stack" style="gap:8px">
+    <label class="hint" for="bulk">Μαζική προσθήκη: ένα όνομα ή μια οικογένεια ανά γραμμή.</label>
+    <textarea class="local" id="bulk" rows="3" placeholder="Οικ. Παπαδόπουλου&#10;Μαρία Γεωργίου"></textarea>
+    <div class="actions"><button id="bulkAdd" type="button" disabled>Προσθήκη ονομάτων</button></div>
+  </div>
+</section>
+
+<section id="view-seating" aria-labelledby="tab-seating" class="stack" hidden>
+  <p class="hint">Σύρετε ένα όνομα σε τραπέζι, ή πατήστε το όνομα και μετά το τραπέζι. Εμφανίζονται όσοι δεν έχουν αρνηθεί. Ο αριθμός δίπλα στο όνομα είναι τα άτομα της πρόσκλησης.</p>
+  <div class="board" id="board"></div>
+  <div class="actions"><button id="copySeating" type="button">Αντιγραφή λίστας τραπεζιών</button><span class="hint" id="copyMsg" role="status"></span></div>
+  <h2>Τραπέζια</h2>
+  <div class="l-tables"><div class="head" id="tableHead" aria-hidden="true"></div><div class="rows" id="tableList"></div></div>
+  <p class="empty" id="tableEmpty" hidden>Δεν υπάρχουν τραπέζια ακόμη.</p>
+  <div class="actions"><button class="primary" id="addTable" type="button" disabled>Προσθήκη τραπεζιού</button></div>
+</section>
+
+<section id="view-budget" aria-labelledby="tab-budget" class="stack" hidden>
+  <div class="tiles">
+    <label class="tile" for="total"><span>Συνολικό budget (€)</span><input id="total" type="number" inputmode="decimal" min="0" step="100" placeholder="π.χ. 35000" disabled></label>
+    <div class="tile"><span>Προγραμματισμένα έξοδα</span><b id="sumPlanned">0 €</b></div>
+    <div class="tile"><span>Πληρωμένα</span><b id="sumPaid">0 €</b></div>
+    <div class="tile" id="tileMargin"><span id="marginLabel">Περιθώριο</span><b id="sumMargin">—</b></div>
+  </div>
+  <div>
+    <div class="bar" id="bar" role="img" aria-label="Πληρωμένα και προγραμματισμένα σε σχέση με το budget"><i class="soft" id="barPlanned"></i><i id="barPaid"></i></div>
+    <p class="legend"><span id="legPaid"></span><span id="legOpen"></span></p>
+  </div>
+  <div class="l-budget"><div class="head" id="budgetHead" aria-hidden="true"></div><div class="rows" id="budgetList"></div></div>
+  <p class="empty" id="budgetEmpty" hidden>Δεν υπάρχουν έξοδα ακόμη. Γράψτε τα δικά σας ή ξεκινήστε από τις συνηθισμένες κατηγορίες.</p>
+  <div class="actions"><button class="primary" id="addBudget" type="button" disabled>Προσθήκη εξόδου</button>
+    <button id="seedBudget" type="button" hidden>Προσθήκη συνηθισμένων κατηγοριών</button>
+    <span class="hint">Στο υπόλοιπο μετράει η προσφορά· αν λείπει, η εκτίμηση.</span></div>
+</section>
+
+<section id="view-vendors" aria-labelledby="tab-vendors" class="stack" hidden>
+  <div class="filters">
+    <select class="local" id="vFilterCat" aria-label="Φίλτρο κατηγορίας"><option value="">Όλες οι κατηγορίες</option></select>
+    <span class="meta" id="vMeta"></span>
+  </div>
+  <div class="l-vendors"><div class="head" id="vendorHead" aria-hidden="true"></div><div class="rows" id="vendorList"></div></div>
+  <p class="empty" id="vendorEmpty" hidden>Δεν υπάρχουν επαγγελματίες ακόμη. Προσθέστε υποψήφιους ανά κατηγορία για να συγκρίνετε προσφορές.</p>
+  <div class="actions"><button class="primary" id="addVendor" type="button" disabled>Προσθήκη επαγγελματία</button>
+    <span class="hint">Για να φαίνονται οι πληρωμές ενός επαγγελματία, επιλέξτε τον στο αντίστοιχο έξοδο.</span></div>
+</section>
+
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

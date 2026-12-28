@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Μόνο αυτοί οι δύο λογαριασμοί Google διαβάζουν και γράφουν την οργάνωση.
+    function isCouple() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_1', 'EMAIL_2'];
+    }
+    match /weddings/main/{document=**} {
+      allow read, write: if isCouple();
+    }
+  }
+}

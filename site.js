@@ -152,6 +152,29 @@ function syncManage(){if(!admin)return;var mlist=$('mlist');
 function showManage(on){managing=on;$('manage').hidden=!on;$('guest').hidden=on;$('manageBtn').setAttribute('aria-pressed',String(on));
   $('manageBtn').textContent=on?'Προβολή καλεσμένων':'Διαχείριση';if(on)syncManage();else{stopPick();renderGuest()}}
 $('manageBtn').addEventListener('click',function(){showManage(!managing)});
+/* Έτοιμη λίστα: όνομα, χωριό, τηλέφωνο, θέση και σύνδεσμος Google Maps. Δωμάτια, τιμές και διαθεσιμότητα τα συμπληρώνει το ζευγάρι. */
+var SEED=[
+ ['Oikies Katogi','Πράμαντα','+30 699 891 3714',39.5227738,21.1026266,'ChIJ18Iwn7VZWRMRfkjCviiWTZY'],
+ ['Archontiko Vourloka','Πράμαντα','+30 697 374 0901',39.5216411,21.1040198,'ChIJGU4-0LJZWRMR-7Mle5GcXmE'],
+ ['Armonia','Πράμαντα','+30 693 697 5765',39.5230487,21.1061354,'ChIJfVSfEwBZWRMRD6xIgikWiHA'],
+ ["Sofia's House",'Πράμαντα','',39.5226055,21.1046321,'ChIJpwhuQPFZWRMRcCN_ncNZfo0'],
+ ['Liontos Rooms','Πράμαντα','+30 697 754 3217',39.5243528,21.0931636,'ChIJEVYRMQXjWxMRoWKUXXnQoFI'],
+ ['Remvi Guest House','Πράμαντα','+30 693 676 2693',39.5249733,21.0941105,'ChIJ6T6j-EtZWRMR14NJWxYHzMI'],
+ ['Anavasi Mountain Resort','Τσόπελα','+30 2659 061141',39.5211762,21.1193915,'ChIJo1aZG_NYWRMRgBJeXpDDx7U'],
+ ['Orizontes Tzoumerkon Hotel Resort','Τσόπελα','+30 2659 061002',39.518161,21.120722,'ChIJnbHC6IVYWRMR9H88Bx7_ksM'],
+ ['Bal de neige','Τσόπελα','+30 2659 061353',39.5185226,21.1236407,'ChIJ4W0UeRVZWRMR5BXgPw9beYY'],
+ ['Hotel Tzoumerka','Τσόπελα','+30 2659 061590',39.5185202,21.1242945,'ChIJw5w9UvFYWRMRvJVwDkjMABE'],
+ ['Koferita Hotel','Μελισσουργοί','+30 2659 063909',39.5120871,21.1411754,'ChIJVeKB9qlZWRMRXK1IoMUDSEE'],
+ ['Agathi','Μελισσουργοί','+30 2659 061200',39.5076081,21.1451177,'ChIJIyNlzQBZWRMRr8zJTITAKm8'],
+ ['Archontiko Tzoumerkon','Άγναντα','+30 2685 031777',39.4737316,21.0814314,'ChIJNU6Fzk_9WxMRmFofTU7IOn4']
+];
+$('seedHotels').addEventListener('click',function(){if(!db||!admin||!loaded)return;var btn=this;
+  var have=new Set(named().map(function(h){return h.name.trim().toLowerCase()}));
+  var todo=SEED.filter(function(x){return !have.has(x[0].toLowerCase())});
+  if(!todo.length){btn.textContent='Υπάρχουν ήδη όλα';return}
+  btn.disabled=true;var t=Date.now();
+  Promise.all(todo.map(function(x,i){return db.collection(PUB+'hotels').doc().set({name:x[0],village:x[1],rooms:null,free:null,price:null,minutes:null,phone:x[2],url:'',
+    maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+' '+x[1])+'&query_place_id='+x[5],guestNote:'',photo:'',lat:x[3],lng:x[4],created:t+i,updated:t})})).then(function(){btn.textContent='Προστέθηκαν '+todo.length+' καταλύματα'},fail).then(function(){btn.disabled=false})});
 $('addHotel').addEventListener('click',function(){if(!db||!admin)return;var ref=db.collection(PUB+'hotels').doc();pendingFocus=ref.id;
   write('h/'+ref.id,function(){return ref.set({name:'',village:'',rooms:null,free:null,price:null,minutes:null,phone:'',url:'',maps:'',guestNote:'',photo:'',lat:null,lng:null,created:Date.now(),updated:Date.now()})})});
 

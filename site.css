@@ -26,7 +26,7 @@ a{color:var(--accent)}
 .note.bad{color:var(--bad)}
 .note.pick{background:var(--accent);color:var(--accent-ink);font-weight:500;position:sticky;top:8px;z-index:1000}
 
-#map{height:380px;border-radius:8px;border:1px solid var(--line);z-index:0}
+#map{height:460px;border-radius:8px;border:1px solid var(--line);z-index:0}
 #map.picking{cursor:crosshair;outline:3px solid var(--accent)}
 .legend{margin:8px 0 0;color:var(--muted);font-size:.85rem;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--muted)}
@@ -80,3 +80,9 @@ textarea{resize:vertical;min-height:38px}
 
 .foot{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:flex-end;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
 .linkish{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline}
+
+.pin{background:none;border:0;filter:drop-shadow(0 2px 3px rgba(18,35,59,.35))}
+.pop{font:14px/1.4 Commissioner,system-ui,sans-serif;color:var(--ink);display:grid;gap:4px;min-width:170px}
+.pop strong{font-size:15px}.pop-sub{color:var(--muted)}.pop-st{font-weight:600}
+.pop-links{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pop-links .btn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);text-decoration:none;cursor:pointer}

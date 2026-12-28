@@ -72,13 +72,22 @@ function initMap(){if(map||!window.L)return;$('mapBox').hidden=false;
   map.on('click',function(e){if(!picking)return;var p=picking;stopPick();var lat=+e.latlng.lat.toFixed(6),lng=+e.latlng.lng.toFixed(6);
     if(p.type==='wedding')write('site',function(){return db.doc(PUB+'settings/site').set({lat:lat,lng:lng},{merge:true})});
     else save(p.id,{lat:lat,lng:lng})})}
+function pin(color){return L.divIcon({className:'pin',iconSize:[28,38],iconAnchor:[14,37],popupAnchor:[0,-34],
+  html:'<svg viewBox="0 0 28 38" width="28" height="38" aria-hidden="true"><path d="M14 1C6.8 1 1 6.8 1 14c0 9.4 13 23 13 23s13-13.600 13-23C27 6.800 21.200 1 14 1z" fill="'+color+'" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>'})}
+function popup(h,s){var b=el('div','pop');b.appendChild(el('strong',null,h.name));
+  if(h.village)b.appendChild(el('div','pop-sub',h.village));
+  b.appendChild(el('div','pop-st',h.free!=null?Math.max(h.free,0)+' ελεύθερα δωμάτια':s.t));
+  if(h.phone){var t=el('a',null,h.phone);t.href='tel:'+h.phone.replace(/[^+\d]/g,'');b.appendChild(t)}
+  var row=el('div','pop-links'),g=el('a','btn',"Google Maps");g.href=mapsUrl(h);g.target='_blank';g.rel='noopener';row.appendChild(g);
+  var c=$('card-'+h.id);if(c&&!managing){var d=el('button','btn','Λεπτομέρειες');d.type='button';d.addEventListener('click',function(){map.closePopup();c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(function(){c.classList.remove('flash')},1600)});row.appendChild(d)}
+  b.appendChild(row);return b}
 function renderMap(){if(!map)return;layer.clearLayers();var pts=[];
   if(site.lat!=null&&site.lng!=null){pts.push([site.lat,site.lng]);
     L.circleMarker([site.lat,site.lng],{radius:11,color:'#fff',weight:3,fillColor:'#1d5fb0',fillOpacity:1}).bindTooltip('Ο γάμος',{permanent:true,direction:'top',offset:[0,-10]}).addTo(layer)}
   named().forEach(function(h){if(h.lat==null||h.lng==null)return;pts.push([h.lat,h.lng]);var s=state(h);
-    var mk=L.circleMarker([h.lat,h.lng],{radius:9,color:'#fff',weight:2,fillColor:COLORS[s.k],fillOpacity:1}).addTo(layer);
-    mk.bindTooltip(h.name+(h.free!=null?' · '+Math.max(h.free,0)+' ελεύθερα':''),{direction:'top',offset:[0,-8]});
-    mk.on('click',function(){if(picking||managing)return;var c=$('card-'+h.id);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(function(){c.classList.remove('flash')},1600)})});
+    var mk=L.marker([h.lat,h.lng],{icon:pin(COLORS[s.k]),title:h.name,riseOnHover:true}).addTo(layer);
+    mk.bindPopup(function(){return popup(h,s)},{maxWidth:260,closeButton:true});
+    mk.on('click',function(){if(picking)mk.closePopup()})});
   if(pts.length&&!fitted&&!picking){fitted=true;if(pts.length===1)map.setView(pts[0],14);else map.fitBounds(pts,{padding:[40,40],maxZoom:15})}}
 function startPick(p,label){if(!map){setStatus('Ο χάρτης δεν φόρτωσε, οπότε δεν μπορεί να οριστεί θέση. Ανανεώστε τη σελίδα.',true);return}
   picking=p;$('map').classList.add('picking');var n=$('pickNote');n.hidden=false;n.textContent='Πατήστε πάνω στον χάρτη το σημείο για: '+label+'. Μεγεθύνετε πρώτα όσο χρειάζεται.';
@@ -168,13 +177,19 @@ var SEED=[
  ['Agathi','Μελισσουργοί','+30 2659 061200',39.5076081,21.1451177,'ChIJIyNlzQBZWRMRr8zJTITAKm8'],
  ['Archontiko Tzoumerkon','Άγναντα','+30 2685 031777',39.4737316,21.0814314,'ChIJNU6Fzk_9WxMRmFofTU7IOn4']
 ];
-$('seedHotels').addEventListener('click',function(){if(!db||!admin||!loaded)return;var btn=this;
+var seeding=false,siteLoaded=false;
+function seedNow(btn){if(!db||!admin||!loaded||seeding)return;
   var have=new Set(named().map(function(h){return h.name.trim().toLowerCase()}));
   var todo=SEED.filter(function(x){return !have.has(x[0].toLowerCase())});
-  if(!todo.length){btn.textContent='Υπάρχουν ήδη όλα';return}
-  btn.disabled=true;var t=Date.now();
+  if(!todo.length){if(btn)btn.textContent='Υπάρχουν ήδη όλα';return}
+  seeding=true;if(btn)btn.disabled=true;var t=Date.now();
   Promise.all(todo.map(function(x,i){return db.collection(PUB+'hotels').doc().set({name:x[0],village:x[1],rooms:null,free:null,price:null,minutes:null,phone:x[2],url:'',
-    maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+' '+x[1])+'&query_place_id='+x[5],guestNote:'',photo:'',lat:x[3],lng:x[4],created:t+i,updated:t})})).then(function(){btn.textContent='Προστέθηκαν '+todo.length+' καταλύματα'},fail).then(function(){btn.disabled=false})});
+    maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+' '+x[1])+'&query_place_id='+x[5],guestNote:'',photo:'',lat:x[3],lng:x[4],created:t+i,updated:t})}))
+  .then(function(){fitted=false;renderMap();if(btn)btn.textContent='Προστέθηκαν '+todo.length+' καταλύματα';return db.doc(PUB+'settings/site').set({seeded:true},{merge:true})})
+  .catch(fail).then(function(){seeding=false;if(btn)btn.disabled=false})}
+/* Την πρώτη φορά που μπαίνει διαχειριστής και η λίστα είναι άδεια, η έτοιμη λίστα μπαίνει μόνη της. */
+function maybeSeed(){if(admin&&loaded&&siteLoaded&&!seeding&&live.size===0&&!site.seeded)seedNow($('seedHotels'))}
+$('seedHotels').addEventListener('click',function(){seedNow(this)});
 $('addHotel').addEventListener('click',function(){if(!db||!admin)return;var ref=db.collection(PUB+'hotels').doc();pendingFocus=ref.id;
   write('h/'+ref.id,function(){return ref.set({name:'',village:'',rooms:null,free:null,price:null,minutes:null,phone:'',url:'',maps:'',guestNote:'',photo:'',lat:null,lng:null,created:Date.now(),updated:Date.now()})})});
 
@@ -187,11 +202,11 @@ auth=firebase.auth();db=firebase.firestore();
 initMap();
 db.collection(PUB+'hotels').onSnapshot(function(snap){loaded=true;var m=new Map();
   snap.docs.forEach(function(d){var v=Object.assign({},d.data()||{});v.id=d.id;m.set(d.id,v)});live=m;
-  syncManage();if(!managing)renderGuest();renderMap()},
+  syncManage();if(!managing)renderGuest();renderMap();maybeSeed()},
   function(){loaded=true;renderGuest()});
-db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};renderMap()},function(){});
+db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};siteLoaded=true;renderMap();maybeSeed()},function(){});
 
-function becomeAdmin(){admin=true;$('manageBtn').hidden=false;$('orgLink').hidden=false;syncManage();
+function becomeAdmin(){admin=true;$('manageBtn').hidden=false;$('orgLink').hidden=false;syncManage();maybeSeed();
   db.collection(PRIV+'hotelnotes').onSnapshot(function(snap){notes=new Map();snap.docs.forEach(function(d){notes.set(d.id,(d.data()||{}).note||'')});
     rows.forEach(function(r,id){setVal(r.f.inote,notes.get(id)||'')})},function(){})}
 $('signIn').addEventListener('click',function(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){var c=e&&e.code;

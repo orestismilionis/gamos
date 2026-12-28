@@ -3,6 +3,9 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
+/* Αν κάτι σπάσει, το γράφουμε στην οθόνη σύνδεσης ώστε να φαίνεται σε στιγμιότυπο. */
+addEventListener('error',function(e){var g=document.getElementById('gateMsg');if(g&&!document.getElementById('gate').hidden)g.textContent='Σφάλμα στη σελίδα: '+(e.message||'άγνωστο')+' (γραμμή '+(e.lineno||'?')+')'});
+addEventListener('unhandledrejection',function(e){var g=document.getElementById('gateMsg'),r=e.reason||{};if(g&&!document.getElementById('gate').hidden)g.textContent='Σφάλμα σύνδεσης: '+(r.code||r.message||'άγνωστο')});
 var WEDDING=new Date(2027,7,28);
 var eur=new Intl.NumberFormat('el-GR',{maximumFractionDigits:0});
 var dateFmt=new Intl.DateTimeFormat('el-GR',{day:'numeric',month:'short'});
@@ -304,7 +307,8 @@ $('ntfyTest').addEventListener('click',function(){var t=$('ntfyTopic').value.tri
 if(!window.firebase||!window.FIREBASE_CONFIG){$('gateMsg').textContent='Η εφαρμογή δεν φόρτωσε πλήρως. Ελέγξτε τη σύνδεση και ανοίξτε ξανά τη σελίδα.';$('signIn').hidden=true;return}
 firebase.initializeApp(window.FIREBASE_CONFIG);
 var auth=firebase.auth(),fs=firebase.firestore(),ROOT='weddings/main/';
-$('signIn').addEventListener('click',function(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){var c=e&&e.code;
+$('signIn').addEventListener('click',function(){$('gateMsg').textContent='Ανοίγει το παράθυρο της Google…';
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){var c=e&&e.code;
   $('gateMsg').textContent=c==='auth/unauthorized-domain'?'Η διεύθυνση αυτής της σελίδας δεν έχει δηλωθεί στο Firebase (Authentication, Settings, Authorized domains).':
     c==='auth/popup-blocked'?'Ο browser μπλόκαρε το παράθυρο σύνδεσης. Επιτρέψτε τα αναδυόμενα παράθυρα και δοκιμάστε ξανά.':
     c==='auth/operation-not-allowed'?'Η σύνδεση με Google δεν έχει ενεργοποιηθεί στο Firebase.':

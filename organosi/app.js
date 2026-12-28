@@ -9,7 +9,6 @@ addEventListener('unhandledrejection',function(e){var g=document.getElementById(
 var WEDDING=new Date(2027,7,28);
 var eur=new Intl.NumberFormat('el-GR',{maximumFractionDigits:0});
 var dateFmt=new Intl.DateTimeFormat('el-GR',{day:'numeric',month:'short'});
-var monthFmt=new Intl.DateTimeFormat('el-GR',{month:'long',year:'numeric'});
 function money(n){return eur.format(Math.round(n||0))+' €'}
 function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
 function dayDiff(a,b){return Math.round((a-b)/86400000)}
@@ -120,8 +119,7 @@ function planned(d){return d.quote!=null?d.quote:(d.estimate!=null?d.estimate:0)
 
 /* ---------- tasks ---------- */
 var taskList=$('taskList'),orderPending=false;
-function taskGroup(d){if(d.done)return {o:'9',t:'Ολοκληρωμένες'};var due=parseDate(d.due);if(!due)return {o:'8',t:'Χωρίς προθεσμία'};
-  if(due<today0())return {o:'0',t:'Εκπρόθεσμες'};return {o:'1'+d.due.slice(0,7),t:monthFmt.format(due)}}
+function taskOrder(d){if(d.done)return '9';return d.due?'1'+d.due:'8'}
 function paintTask(r){paintFields(r,SPEC.tasks);var d=r.data,cls=r.el.classList,w=r.f.when;cls.remove('late','soon','done');w.textContent='';
   if(d.done){cls.add('done');w.textContent='Έγινε';return}
   var due=parseDate(d.due);if(!due)return;var n=dayDiff(due,today0());
@@ -132,11 +130,11 @@ function paintTask(r){paintFields(r,SPEC.tasks);var d=r.data,cls=r.el.classList,
 function reorderTasks(){var a=document.activeElement;
   if(a&&taskList.contains(a)&&a.tagName==='INPUT'){orderPending=true;return}
   orderPending=false;
-  var arr=Array.from(S.tasks.values()).map(function(r){return {r:r,g:taskGroup(r.data)}});
+  var arr=Array.from(S.tasks.values()).map(function(r){return {r:r,g:{o:taskOrder(r.data)}}});
   arr.sort(function(x,y){if(x.g.o!==y.g.o)return x.g.o<y.g.o?-1:1;var dx=x.r.data.due||'',dy=y.r.data.due||'';if(dx!==dy)return dx<dy?-1:1;return (x.r.data.created||0)-(y.r.data.created||0)});
   var sig=arr.map(function(x){return x.g.o+':'+x.r.el.dataset.id}).join('|');if(sig===taskList.dataset.sig&&taskList.children.length)return;taskList.dataset.sig=sig;
-  taskList.querySelectorAll('.ghead').forEach(function(h){h.remove()});var last=null;
-  arr.forEach(function(x){if(x.g.o!==last){last=x.g.o;taskList.appendChild(el('h2','ghead',x.g.t))}taskList.appendChild(x.r.el)})}
+  taskList.querySelectorAll('.ghead').forEach(function(h){h.remove()});
+  arr.forEach(function(x){taskList.appendChild(x.r.el)})}
 taskList.addEventListener('focusout',function(){setTimeout(function(){if(orderPending)reorderTasks()},0)});
 document.querySelectorAll('#view-tasks .filters button').forEach(function(b){b.addEventListener('click',function(){
   taskList.dataset.filter=b.dataset.f;document.querySelectorAll('#view-tasks .filters button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
@@ -217,7 +215,7 @@ function applyWrite(){var on=canWrite&&!!db;
   document.querySelectorAll('main input:not(.local),main select:not(.local),main .del').forEach(function(e){e.disabled=!on||(e.id==='total'&&!totalLoaded)});
   document.querySelectorAll('.del').forEach(function(b){b.hidden=!canWrite});
   [['addTask','tasks'],['addGuest','guests'],['bulkAdd','guests'],['addBudget','budget'],['addVendor','vendors']].forEach(function(p){$(p[0]).disabled=!on||!ready[p[1]]});
-  $('seedTasks').hidden=!(on&&ready.tasks);$('seedBudget').hidden=!(on&&ready.budget)}
+  $('seedTasks').hidden=!(on&&ready.tasks);var anyDue=false;S.tasks.forEach(function(r){if(r.data.due)anyDue=true});$('clearDues').hidden=!(on&&anyDue);$('seedBudget').hidden=!(on&&ready.budget)}
 
 /* ---------- actions ---------- */
 $('addTask').addEventListener('click',function(){if(taskList.dataset.filter==='done')$('f-all').click();create('tasks',{title:'',due:'',who:'',done:false},true)});
@@ -236,7 +234,11 @@ $('bulkAdd').addEventListener('click',function(){var names=$('bulk').value.split
   names.forEach(function(n,i){p=p.then(function(){return db.collection('guests').doc().set({name:n,plus1:false,kids:null,confirmed:false,created:base+i})})});
   p.then(function(){$('bulk').value='';notify(names.length===1?'Νέος καλεσμένος: '+names[0]:'Προστέθηκαν '+names.length+' καλεσμένοι')}).catch(fail).then(function(){btn.disabled=false})});
 var TASK_SEED=[[230,'Κλείσιμο ημερομηνίας και ώρας με τον ιερέα'],[230,'Άδεια για τον χώρο της δεξίωσης'],[225,'Ορισμός κουμπάρων'],[215,'Πρώτη λίστα καλεσμένων'],[210,'Κλείσιμο φαγητού και ποτού'],[210,'Κλείσιμο μουσικής'],[210,'Κλείσιμο φωτογράφου και βίντεο'],[210,'Δέσμευση δωματίων για τους καλεσμένους'],[200,'Λύση για περίπτωση βροχής'],[190,'Ειδοποίηση «κρατήστε την ημερομηνία»'],[180,'Αναζήτηση νυφικού'],[150,'Επίσκεψη στον χώρο, μετρήσεις, δοκιμή φαγητού'],[150,'Κλείσιμο στολισμού και λουλουδιών'],[140,'Ενοικίαση εξοπλισμού: τραπέζια, καρέκλες, φωτισμός, ήχος'],[130,'Κοστούμι γαμπρού'],[120,'Βέρες'],[110,'Μεταφορά καλεσμένων'],[100,'Παραγγελία προσκλητηρίων και μπομπονιέρων'],[90,'Έναρξη δικαιολογητικών για την άδεια γάμου'],[75,'Αποστολή προσκλητηρίων'],[60,'Οριστικό μενού'],[60,'Τούρτα και γλυκά'],[45,'Κατάθεση δικαιολογητικών και έκδοση άδειας γάμου'],[40,'Πρόβα νυφικού'],[38,'Προθεσμία απαντήσεων καλεσμένων'],[21,'Δοκιμή κομμωτηρίου και μακιγιάζ'],[14,'Τελικός αριθμός ατόμων στο φαγητό'],[10,'Σχέδιο θέσεων'],[7,'Ωρολόγιο πρόγραμμα ημέρας σε όλους τους επαγγελματίες'],[5,'Τελικές πληρωμές'],[2,'Έλεγχος πρόγνωσης καιρού'],[-30,'Δήλωση του γάμου στο ληξιαρχείο']];
-$('seedTasks').addEventListener('click',function(){var t0=today0();seed('tasks',TASK_SEED.map(function(x){var d=new Date(WEDDING);d.setDate(d.getDate()-x[0]);if(d<t0){d=new Date(t0);d.setDate(d.getDate()+14)}return {title:x[1],due:iso(d),who:'',done:false}}),$('seedTasks'),'title')});
+$('seedTasks').addEventListener('click',function(){seed('tasks',TASK_SEED.map(function(x){return {title:x[1],due:'',who:'',done:false}}),$('seedTasks'),'title')});
+(function(){var b=$('clearDues'),t=null;b.addEventListener('click',function(){if(!db||!canWrite)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Σίγουρα; Θα σβηστούν όλες οι προθεσμίες';t=setTimeout(function(){b.classList.remove('sure');b.textContent='Αφαίρεση όλων των προθεσμιών'},4000);return}
+  clearTimeout(t);b.classList.remove('sure');b.textContent='Αφαίρεση όλων των προθεσμιών';
+  S.tasks.forEach(function(r,id){if(r.data.due)save('tasks',id,{due:''})})})})();
 var BUDGET_SEED=['Φαγητό και ποτό','Ενοικίαση εξοπλισμού','Λύση για βροχή','Ρεύμα, φωτισμός, ήχος','Μουσική','Φωτογράφος και βίντεο','Στολισμός και λουλούδια','Νυφικό, κοστούμι, κομμωτήριο','Βέρες','Προσκλητήρια και μπομπονιέρες','Εκκλησία και παράβολα','Μεταφορά καλεσμένων','Τούρτα και γλυκά','Καθαριότητα και τουαλέτες','Απρόβλεπτα'];
 $('seedBudget').addEventListener('click',function(){seed('budget',BUDGET_SEED.map(function(n){return {name:n,estimate:null,quote:null,paid:null,vendor:'',note:''}}),$('seedBudget'),'name')});
 

@@ -130,3 +130,6 @@ h2{font:400 1.35rem/1.2 var(--display);margin:0}
 .userbar button{padding:4px 10px;font-size:.88rem}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
 .box summary{cursor:pointer;font-weight:500}
+
+.footlinks{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:14px;margin-top:8px;font-size:.92rem}
+.footlinks a{color:var(--accent)}

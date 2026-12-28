@@ -38,7 +38,6 @@
   <a href="#overview" id="tab-overview">Σύνοψη</a>
   <a href="#tasks" id="tab-tasks">Εργασίες</a>
   <a href="#guests" id="tab-guests">Καλεσμένοι</a>
-  <a href="#seating" id="tab-seating">Σχέδιο θέσεων</a>
   <a href="#budget" id="tab-budget">Έξοδα</a>
   <a href="#vendors" id="tab-vendors">Επαγγελματίες</a>
 </nav>
@@ -48,7 +47,6 @@
   <div class="tiles">
     <a class="tile" href="#tasks"><span>Εργασίες</span><b id="ovTasks">0 από 0</b><div class="bar thin"><i id="ovTasksBar"></i></div><small id="ovTasksSub"></small></a>
     <a class="tile" href="#guests"><span>Καλεσμένοι που επιβεβαίωσαν</span><b id="ovGuests">0 από 0</b><div class="bar thin"><i id="ovGuestsBar"></i></div><small id="ovGuestsSub"></small></a>
-    <a class="tile" href="#seating"><span>Με θέση σε τραπέζι</span><b id="ovSeats">0 από 0</b><div class="bar thin"><i id="ovSeatsBar"></i></div><small id="ovSeatsSub"></small></a>
     <a class="tile" href="#budget"><span>Προγραμματισμένα έξοδα</span><b id="ovBudget">0 €</b><div class="bar thin" id="ovBudgetBarBox"><i id="ovBudgetBar"></i></div><small id="ovBudgetSub"></small></a>
     <a class="tile" href="#vendors"><span>Επαγγελματίες που κλείστηκαν</span><b id="ovVendors">0 από 0</b><div class="bar thin"><i id="ovVendorsBar"></i></div><small id="ovVendorsSub"></small></a>
   </div>
@@ -95,23 +93,13 @@
     <span class="meta" id="gShown"></span>
   </div>
   <div class="l-guests"><div class="head" id="guestHead" aria-hidden="true"></div><div class="rows" id="guestList"></div></div>
-  <p class="empty" id="guestEmpty" hidden>Δεν υπάρχουν καλεσμένοι ακόμη. Γράψτε ένα όνομα ανά γραμμή και τσεκάρετε το +1 αν έρχεται με συνοδό.</p>
+  <p class="empty" id="guestEmpty" hidden>Δεν υπάρχουν καλεσμένοι ακόμη. Γράψτε ένα όνομα ανά γραμμή, τσεκάρετε το +1 αν έρχεται με συνοδό και γράψτε πόσα παιδιά φέρνει.</p>
   <div class="actions"><button class="primary" id="addGuest" type="button" disabled>Προσθήκη καλεσμένου</button></div>
   <div class="stack" style="gap:8px">
     <label class="hint" for="bulk">Μαζική προσθήκη: ένα όνομα ανά γραμμή.</label>
     <textarea class="local" id="bulk" rows="3" placeholder="Γιώργος Παπαδόπουλος&#10;Μαρία Γεωργίου"></textarea>
     <div class="actions"><button id="bulkAdd" type="button" disabled>Προσθήκη ονομάτων</button></div>
   </div>
-</section>
-
-<section id="view-seating" aria-labelledby="tab-seating" class="stack" hidden>
-  <p class="hint">Σύρετε ένα όνομα σε τραπέζι, ή πατήστε το όνομα και μετά το τραπέζι. Το «+1» δίπλα σε ένα όνομα σημαίνει ότι έρχεται με συνοδό και πιάνει δύο θέσεις.</p>
-  <div class="board" id="board"></div>
-  <div class="actions"><button id="copySeating" type="button">Αντιγραφή λίστας τραπεζιών</button><span class="hint" id="copyMsg" role="status"></span></div>
-  <h2>Τραπέζια</h2>
-  <div class="l-tables"><div class="head" id="tableHead" aria-hidden="true"></div><div class="rows" id="tableList"></div></div>
-  <p class="empty" id="tableEmpty" hidden>Δεν υπάρχουν τραπέζια ακόμη.</p>
-  <div class="actions"><button class="primary" id="addTable" type="button" disabled>Προσθήκη τραπεζιού</button></div>
 </section>
 
 <section id="view-budget" aria-labelledby="tab-budget" class="stack" hidden>

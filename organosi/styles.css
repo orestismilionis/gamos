@@ -76,8 +76,9 @@ h2{font:400 1.35rem/1.2 var(--display);margin:0}
 
 .l-tasks .row,.l-tasks .head{grid-template-columns:28px minmax(160px,3fr) 150px minmax(110px,1fr) minmax(120px,auto) 40px}
 .l-budget .row,.l-budget .head{grid-template-columns:minmax(150px,2fr) repeat(3,minmax(84px,1fr)) minmax(96px,1fr) minmax(120px,1.3fr) minmax(110px,1.5fr) 40px}
-.l-guests .row,.l-guests .head{grid-template-columns:minmax(180px,1fr) 70px 120px 40px}
-.l-guests .head span:nth-child(2),.l-guests .head span:nth-child(3){text-align:center}
+.l-guests .row,.l-guests .head{grid-template-columns:minmax(180px,1fr) 70px 84px 120px 40px}
+.l-guests .head span:nth-child(2),.l-guests .head span:nth-child(3),.l-guests .head span:nth-child(4){text-align:center}
+.l-guests input[type=number]{text-align:center}
 .l-tables .row,.l-tables .head{grid-template-columns:minmax(150px,2fr) 110px minmax(120px,1fr) 40px}
 .l-vendors .row,.l-vendors .head{grid-template-columns:150px minmax(140px,1.6fr) minmax(110px,1.1fr) 128px 150px 96px minmax(110px,1.4fr) minmax(110px,1.2fr) 40px}
 

@@ -1,5 +1,5 @@
-/* Οργάνωση γάμου. Τα δεδομένα ζουν στο Firestore, κάτω από το weddings/main, σε πέντε συλλογές:
-   tasks, guests, tables, budget, vendors, και στο έγγραφο settings/main. Η πρόσβαση ελέγχεται από τους κανόνες του Firestore (firestore.rules). */
+/* Οργάνωση γάμου. Τα δεδομένα ζουν στο Firestore, κάτω από το weddings/main, σε τέσσερις συλλογές:
+   tasks, guests, budget, vendors, και στο έγγραφο settings/main. Η πρόσβαση ελέγχεται από τους κανόνες του Firestore (firestore.rules). */
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -24,7 +24,7 @@ function pct(a,b){return b>0?Math.min(100,100*a/b)+'%':'0%'}
   if(n>0){$('days').textContent=n;$('daysLabel').textContent=n===1?'ημέρα μέχρι τον γάμο':'ημέρες μέχρι τον γάμο'}
   else if(n===0){$('days').textContent='Σήμερα';$('daysLabel').textContent='είναι ο γάμος'}
   else{$('daysLabel').textContent='Ο γάμος έγινε στις 28 Αυγούστου 2027'}})();
-var VIEWS=['overview','tasks','guests','seating','budget','vendors'];
+var VIEWS=['overview','tasks','guests','budget','vendors'];
 function showView(){var v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='overview';
   VIEWS.forEach(function(x){$('view-'+x).hidden=x!==v;var t=$('tab-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
 addEventListener('hashchange',showView);showView();
@@ -34,7 +34,7 @@ function setStatus(text,bad){statusEl.hidden=!text;statusEl.textContent=text||''
 
 /* ---------- state ---------- */
 var db=null,canWrite=true,chains={},pendingFocus=null;
-var S={tasks:new Map(),guests:new Map(),tables:new Map(),budget:new Map(),vendors:new Map()};
+var S={tasks:new Map(),guests:new Map(),budget:new Map(),vendors:new Map()};
 var ready={};
 var total=null,totalLoaded=false,totalExists=false;
 
@@ -100,26 +100,23 @@ addEventListener('pagehide',flush);
 /* ---------- specs ---------- */
 var VCATS=['Χώρος','Φαγητό και ποτό','Μουσική','Φωτογράφος και βίντεο','Στολισμός','Νυφικό και κοστούμι','Κομμωτήριο και μακιγιάζ','Προσκλητήρια και μπομπονιέρες','Μεταφορά','Διαμονή','Εξοπλισμός','Άλλο'];
 var VSTATUS=[['cand','Υποψήφιος'],['talk','Σε επικοινωνία'],['offer','Έδωσε προσφορά'],['booked','Κλείστηκε'],['no','Απορρίφθηκε']];
-function tableOptions(){var o=[['','Χωρίς τραπέζι']];sorted('tables').forEach(function(e){o.push([e[0],e[1].data.name||'Τραπέζι'])});return o}
 function vendorOptions(){var o=[['','']];sorted('vendors').forEach(function(e){if(e[1].data.name)o.push([e[0],e[1].data.name])});return o}
 function sorted(col){return Array.from(S[col].entries()).sort(function(a,b){return (a[1].data.created||0)-(b[1].data.created||0)})}
 
 var SPEC={
  tasks:[{k:'done',label:'Ολοκληρώθηκε',type:'check'},{k:'title',label:'Εργασία',type:'text',ph:'Τι πρέπει να γίνει'},{k:'due',label:'Προθεσμία',type:'date'},{k:'who',label:'Υπεύθυνος',type:'text',ph:'Ποιος'},{k:'when',label:'',type:'out'}],
- guests:[{k:'name',label:'Όνομα',type:'text',ph:'Όνομα καλεσμένου',cls:'full'},{k:'plus1',label:'Με συνοδό (+1)',short:'+1',type:'check'},{k:'confirmed',label:'Επιβεβαίωσε',type:'check'}],
- tables:[{k:'name',label:'Όνομα τραπεζιού',type:'text',ph:'π.χ. Τραπέζι 1',cls:'full'},{k:'seats',label:'Θέσεις',type:'number'},{k:'used',label:'Κατάληψη',type:'out'}],
+ guests:[{k:'name',label:'Όνομα',type:'text',ph:'Όνομα καλεσμένου',cls:'full'},{k:'plus1',label:'Με συνοδό (+1)',short:'+1',type:'check'},{k:'kids',label:'Παιδιά',type:'number'},{k:'confirmed',label:'Επιβεβαίωσε',type:'check'}],
  budget:[{k:'name',label:'Έξοδο',type:'text',ph:'Όνομα εξόδου',cls:'full'},{k:'estimate',label:'Εκτίμηση €',type:'number'},{k:'quote',label:'Προσφορά €',type:'number'},{k:'paid',label:'Πληρωμένα €',type:'number'},{k:'rest',label:'Υπόλοιπο',type:'out',strong:true},
    {k:'vendor',label:'Επαγγελματίας',type:'select',options:vendorOptions},{k:'note',label:'Σημείωση',type:'text',ph:'Προθεσμία πληρωμής…',cls:'full'}],
  vendors:[{k:'cat',label:'Κατηγορία',type:'select',options:[['','']].concat(VCATS.map(function(c){return [c,c]}))},{k:'name',label:'Επωνυμία',type:'text'},{k:'contact',label:'Υπεύθυνος επικοινωνίας',short:'Επικοινωνία',type:'text'},{k:'phone',label:'Τηλέφωνο',type:'tel'},
    {k:'status',label:'Κατάσταση',type:'select',options:VSTATUS},{k:'quote',label:'Προσφορά €',type:'number'},{k:'note',label:'Σημείωση',type:'text',cls:'full'},{k:'linked',label:'Στα έξοδα',type:'out',cls:'full'}]
 };
-head('guestHead',SPEC.guests);head('tableHead',SPEC.tables);head('budgetHead',SPEC.budget);head('vendorHead',SPEC.vendors);
+head('guestHead',SPEC.guests);head('budgetHead',SPEC.budget);head('vendorHead',SPEC.vendors);
 VCATS.forEach(function(c){var o=el('option','',c);o.value=c;$('vFilterCat').appendChild(o)});
 
 /* ---------- derived values ---------- */
-function persons(d){return d.plus1?2:1}
+function persons(d){return 1+(d.plus1?1:0)+(d.kids>0?Math.round(d.kids):0)}
 function planned(d){return d.quote!=null?d.quote:(d.estimate!=null?d.estimate:0)}
-function seatedAt(tid){var n=0;S.guests.forEach(function(r){var d=r.data;if(d.table===tid&&d.name)n+=persons(d)});return n}
 
 /* ---------- tasks ---------- */
 var taskList=$('taskList'),orderPending=false;
@@ -146,9 +143,9 @@ document.querySelectorAll('#view-tasks .filters button').forEach(function(b){b.a
 function taskStats(){var open=0,late=0,done=0,t0=today0();S.tasks.forEach(function(r){var d=r.data;if(d.done){done++;return}open++;var due=parseDate(d.due);if(due&&due<t0)late++});return {open:open,late:late,done:done,total:S.tasks.size}}
 
 /* ---------- guests ---------- */
-function guestStats(){var s={total:0,yes:0,pending:0,count:0,seated:0};
-  S.guests.forEach(function(r){var d=r.data;if(!d.name)return;var p=persons(d);s.count++;s.total+=p;
-    if(d.confirmed)s.yes+=p;else s.pending+=p;if(d.table&&S.tables.has(d.table))s.seated+=p});return s}
+function guestStats(){var s={total:0,yes:0,pending:0,count:0,plus:0,kids:0};
+  S.guests.forEach(function(r){var d=r.data;if(!d.name)return;var p=persons(d);s.count++;s.total+=p;if(d.plus1)s.plus++;if(d.kids>0)s.kids+=Math.round(d.kids);
+    if(d.confirmed)s.yes+=p;else s.pending+=p});return s}
 function paintGuest(r){paintFields(r,SPEC.guests);r.el.classList.toggle('ok',!!r.data.confirmed)}
 function filterGuests(){var q=$('gSearch').value.trim().toLocaleLowerCase('el'),fr=$('gFilterRsvp').value,shown=0;
   S.guests.forEach(function(r){var d=r.data,ok=true;
@@ -157,42 +154,6 @@ function filterGuests(){var q=$('gSearch').value.trim().toLocaleLowerCase('el'),
     if(r.el.contains(document.activeElement))ok=true;r.el.hidden=!ok;if(ok)shown++});
   $('gShown').textContent=(q||fr)&&S.guests.size?'Εμφανίζονται '+shown+' από '+S.guests.size:''}
 ['gSearch','gFilterRsvp'].forEach(function(id){$(id).addEventListener('input',filterGuests)});
-
-/* ---------- seating board ---------- */
-var board=$('board'),selected=null;
-function assign(gid,tid){if(!S.guests.has(gid))return;selected=null;if((S.guests.get(gid).data.table||'')===tid){renderBoard();return}save('guests',gid,{table:tid})}
-function chip(id,d){var b=el('button','chip',d.name+(d.plus1?' +1':''));b.type='button';b.draggable=true;b.dataset.id=id;b.setAttribute('aria-pressed',String(selected===id));b.disabled=!canWrite||!db;
-  b.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'});
-  b.addEventListener('click',function(e){e.stopPropagation();selected=selected===id?null:id;board.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.id===selected))})});
-  return b}
-function tcard(tid,title,sub,list,cls){var c=el('div','tcard '+cls);var h=el('h3');h.appendChild(el('span','',title));h.appendChild(el('small','',sub));c.appendChild(h);
-  var box=el('div','chips');list.forEach(function(e){box.appendChild(chip(e[0],e[1].data))});c.appendChild(box);
-  c.addEventListener('dragover',function(e){e.preventDefault();c.classList.add('target')});
-  c.addEventListener('dragleave',function(){c.classList.remove('target')});
-  c.addEventListener('drop',function(e){e.preventDefault();c.classList.remove('target');assign(e.dataTransfer.getData('text/plain'),tid)});
-  c.addEventListener('click',function(){if(selected)assign(selected,tid)});
-  return c}
-function renderBoard(){
-  var act=sorted('guests').filter(function(e){return e[1].data.name});
-  var sig=JSON.stringify([selected,canWrite&&!!db,act.map(function(e){var d=e[1].data;return [e[0],d.name,persons(d),d.table||'']}),sorted('tables').map(function(t){return [t[0],t[1].data.name,t[1].data.seats]})]);
-  if(sig===board.dataset.sig)return;board.dataset.sig=sig;board.textContent='';
-  var pool=act.filter(function(e){var t=e[1].data.table;return !t||!S.tables.has(t)});
-  var pp=pool.reduce(function(n,e){return n+persons(e[1].data)},0);
-  board.appendChild(tcard('','Χωρίς τραπέζι',pp+(pp===1?' άτομο':' άτομα'),pool,'pool'));
-  sorted('tables').forEach(function(t){var tid=t[0],d=t[1].data,list=act.filter(function(e){return e[1].data.table===tid}),used=seatedAt(tid),seats=d.seats;
-    var cls=seats!=null&&used>seats?'over':(seats!=null&&used===seats&&seats>0?'full':'');
-    board.appendChild(tcard(tid,d.name||'Τραπέζι',seats!=null?used+' από '+seats:used+' άτομα',list,cls))})}
-function paintTable(r){paintFields(r,SPEC.tables);var d=r.data,used=seatedAt(r.el.dataset.id),o=r.f.used;o.textContent='';r.el.classList.remove('late','ok');
-  if(d.seats==null){o.textContent=used+(used===1?' άτομο':' άτομα');return}
-  if(used>d.seats){r.el.classList.add('late');o.appendChild(el('span','pill bad',(used-d.seats)+' παραπάνω'))}
-  else if(used===d.seats&&used>0){r.el.classList.add('ok');o.appendChild(el('span','pill good','Γεμάτο'))}
-  else o.textContent=used+' από '+d.seats+' · '+(d.seats-used)+' ελεύθερες'}
-$('copySeating').addEventListener('click',function(){var lines=[];
-  sorted('tables').forEach(function(t){var tid=t[0],d=t[1].data,names=[];sorted('guests').forEach(function(e){var g=e[1].data;if(g.table===tid&&g.name)names.push(g.name+(g.plus1?' +1':''))});
-    lines.push((d.name||'Τραπέζι')+' — '+seatedAt(tid)+(d.seats!=null?' από '+d.seats:'')+' άτομα: '+(names.join(', ')||'κανείς'))});
-  var msg=$('copyMsg');if(!lines.length){msg.textContent='Δεν υπάρχουν τραπέζια για αντιγραφή.';return}
-  try{navigator.clipboard.writeText(lines.join('\n')).then(function(){msg.textContent='Αντιγράφηκε. Επικολλήστε τη λίστα όπου θέλετε.'},function(){msg.textContent='Η αντιγραφή δεν επιτράπηκε από τον browser.'})}
-  catch(e){msg.textContent='Η αντιγραφή δεν επιτράπηκε από τον browser.'}});
 
 /* ---------- budget ---------- */
 function paintBudget(r){paintFields(r,SPEC.budget);var d=r.data,p=planned(d),paid=d.paid||0,rest=p-paid,o=r.f.rest;o.textContent='';r.el.classList.remove('ok','late');
@@ -226,8 +187,6 @@ function paintOverview(){var t=taskStats(),g=guestStats(),b=budgetStats(),booked
   $('ovTasksSub').textContent=t.late?(t.late===1?'1 εκπρόθεσμη':t.late+' εκπρόθεσμες'):(t.open?t.open+' εκκρεμείς':'');
   $('ovGuests').textContent=g.yes+' από '+g.total;$('ovGuestsBar').style.width=pct(g.yes,g.total);
   $('ovGuestsSub').textContent=g.total?g.pending+' εκκρεμούν':'';
-  $('ovSeats').textContent=g.seated+' από '+g.total;$('ovSeatsBar').style.width=pct(g.seated,g.total);
-  $('ovSeatsSub').textContent=S.tables.size?(S.tables.size===1?'1 τραπέζι':S.tables.size+' τραπέζια'):'';
   $('ovBudget').textContent=money(b.planned);$('ovBudgetBar').style.width=pct(b.planned,total||0);
   $('ovBudgetBarBox').classList.toggle('over',total!=null&&b.planned>total);$('ovBudgetBar').classList.toggle('soft',false);
   $('ovBudgetSub').textContent=(total!=null?'από budget '+money(total)+' · ':'')+'πληρωμένα '+money(b.paid);
@@ -246,24 +205,23 @@ function refresh(){
   var t=taskStats();var s=t.total?t.open+' εκκρεμείς από '+t.total:'';if(t.late)s+=' · '+t.late+(t.late===1?' εκπρόθεσμη':' εκπρόθεσμες');$('taskMeta').textContent=s;
   S.guests.forEach(paintGuest);filterGuests();
   var g=guestStats();$('gTotal').textContent=g.total;$('gYes').textContent=g.yes;$('gPending').textContent=g.pending;
-  $('gParties').textContent=g.count?(g.count===1?'1 όνομα':g.count+' ονόματα')+(g.total>g.count?' και '+(g.total-g.count)+(g.total-g.count===1?' συνοδός':' συνοδοί'):''):'';
-  S.tables.forEach(paintTable);renderBoard();
+  var parts=[];if(g.count)parts.push(g.count===1?'1 όνομα':g.count+' ονόματα');if(g.plus)parts.push(g.plus===1?'1 συνοδός':g.plus+' συνοδοί');if(g.kids)parts.push(g.kids===1?'1 παιδί':g.kids+' παιδιά');
+  $('gParties').textContent=parts.join(' · ');
   S.budget.forEach(paintBudget);paintSummary();
   S.vendors.forEach(paintVendor);filterVendors();
   paintOverview();
-  $('taskEmpty').hidden=!ready.tasks||S.tasks.size>0;$('guestEmpty').hidden=!ready.guests||S.guests.size>0;$('tableEmpty').hidden=!ready.tables||S.tables.size>0;
+  $('taskEmpty').hidden=!ready.tasks||S.tasks.size>0;$('guestEmpty').hidden=!ready.guests||S.guests.size>0;
   $('budgetEmpty').hidden=!ready.budget||S.budget.size>0;$('vendorEmpty').hidden=!ready.vendors||S.vendors.size>0;
   applyWrite()}
 function applyWrite(){var on=canWrite&&!!db;
-  document.querySelectorAll('main input:not(.local),main select:not(.local),main .del,.chip').forEach(function(e){e.disabled=!on||(e.id==='total'&&!totalLoaded)});
+  document.querySelectorAll('main input:not(.local),main select:not(.local),main .del').forEach(function(e){e.disabled=!on||(e.id==='total'&&!totalLoaded)});
   document.querySelectorAll('.del').forEach(function(b){b.hidden=!canWrite});
-  [['addTask','tasks'],['addGuest','guests'],['bulkAdd','guests'],['addTable','tables'],['addBudget','budget'],['addVendor','vendors']].forEach(function(p){$(p[0]).disabled=!on||!ready[p[1]]});
+  [['addTask','tasks'],['addGuest','guests'],['bulkAdd','guests'],['addBudget','budget'],['addVendor','vendors']].forEach(function(p){$(p[0]).disabled=!on||!ready[p[1]]});
   $('seedTasks').hidden=!(on&&ready.tasks&&S.tasks.size===0);$('seedBudget').hidden=!(on&&ready.budget&&S.budget.size===0)}
 
 /* ---------- actions ---------- */
 $('addTask').addEventListener('click',function(){if(taskList.dataset.filter==='done')$('f-all').click();create('tasks',{title:'',due:'',who:'',done:false},true)});
-$('addGuest').addEventListener('click',function(){['gSearch','gFilterRsvp'].forEach(function(id){$(id).value=''});create('guests',{name:'',plus1:false,confirmed:false,table:''},true)});
-$('addTable').addEventListener('click',function(){create('tables',{name:'Τραπέζι '+(S.tables.size+1),seats:10},false)});
+$('addGuest').addEventListener('click',function(){['gSearch','gFilterRsvp'].forEach(function(id){$(id).value=''});create('guests',{name:'',plus1:false,kids:null,confirmed:false},true)});
 $('addBudget').addEventListener('click',function(){create('budget',{name:'',estimate:null,quote:null,paid:null,vendor:'',note:''},true)});
 $('addVendor').addEventListener('click',function(){$('vFilterCat').value='';create('vendors',{cat:'',name:'',contact:'',phone:'',status:'cand',quote:null,note:''},true)});
 $('total').addEventListener('change',function(){if(!db||!totalLoaded)return;var v=num($('total').value);total=v;paintSummary();paintOverview();
@@ -273,7 +231,7 @@ function seed(col,items,btn){if(!db||!canWrite||S[col].size)return;btn.disabled=
   p.catch(fail).then(function(){btn.disabled=false})}
 $('bulkAdd').addEventListener('click',function(){var names=$('bulk').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);if(!names.length||!db||!canWrite)return;
   var base=Date.now(),p=Promise.resolve(),btn=$('bulkAdd');btn.disabled=true;
-  names.forEach(function(n,i){p=p.then(function(){return db.collection('guests').doc().set({name:n,plus1:false,confirmed:false,table:'',created:base+i})})});
+  names.forEach(function(n,i){p=p.then(function(){return db.collection('guests').doc().set({name:n,plus1:false,kids:null,confirmed:false,created:base+i})})});
   p.then(function(){$('bulk').value='';notify(names.length===1?'Νέος καλεσμένος: '+names[0]:'Προστέθηκαν '+names.length+' καλεσμένοι')}).catch(fail).then(function(){btn.disabled=false})});
 var TASK_SEED=[[230,'Κλείσιμο ημερομηνίας και ώρας με τον ιερέα'],[230,'Άδεια για τον χώρο της δεξίωσης'],[225,'Ορισμός κουμπάρων'],[215,'Πρώτη λίστα καλεσμένων'],[210,'Κλείσιμο φαγητού και ποτού'],[210,'Κλείσιμο μουσικής'],[210,'Κλείσιμο φωτογράφου και βίντεο'],[210,'Δέσμευση δωματίων για τους καλεσμένους'],[200,'Λύση για περίπτωση βροχής'],[190,'Ειδοποίηση «κρατήστε την ημερομηνία»'],[180,'Αναζήτηση νυφικού'],[150,'Επίσκεψη στον χώρο, μετρήσεις, δοκιμή φαγητού'],[150,'Κλείσιμο στολισμού και λουλουδιών'],[140,'Ενοικίαση εξοπλισμού: τραπέζια, καρέκλες, φωτισμός, ήχος'],[130,'Κοστούμι γαμπρού'],[120,'Βέρες'],[110,'Μεταφορά καλεσμένων'],[100,'Παραγγελία προσκλητηρίων και μπομπονιέρων'],[90,'Έναρξη δικαιολογητικών για την άδεια γάμου'],[75,'Αποστολή προσκλητηρίων'],[60,'Οριστικό μενού'],[60,'Τούρτα και γλυκά'],[45,'Κατάθεση δικαιολογητικών και έκδοση άδειας γάμου'],[40,'Πρόβα νυφικού'],[38,'Προθεσμία απαντήσεων καλεσμένων'],[21,'Δοκιμή κομμωτηρίου και μακιγιάζ'],[14,'Τελικός αριθμός ατόμων στο φαγητό'],[10,'Σχέδιο θέσεων'],[7,'Ωρολόγιο πρόγραμμα ημέρας σε όλους τους επαγγελματίες'],[5,'Τελικές πληρωμές'],[2,'Έλεγχος πρόγνωσης καιρού'],[-30,'Δήλωση του γάμου στο ληξιαρχείο']];
 $('seedTasks').addEventListener('click',function(){var t0=today0();seed('tasks',TASK_SEED.map(function(x){var d=new Date(WEDDING);d.setDate(d.getDate()-x[0]);if(d<t0){d=new Date(t0);d.setDate(d.getDate()+14)}return {title:x[1],due:iso(d),who:'',done:false}}),$('seedTasks'))});
@@ -281,7 +239,7 @@ var BUDGET_SEED=['Φαγητό και ποτό','Ενοικίαση εξοπλι
 $('seedBudget').addEventListener('click',function(){seed('budget',BUDGET_SEED.map(function(n){return {name:n,estimate:null,quote:null,paid:null,vendor:'',note:''}}),$('seedBudget'))});
 
 /* ---------- data ---------- */
-var loadTimer=null,LISTS={tasks:'taskList',guests:'guestList',tables:'tableList',budget:'budgetList',vendors:'vendorList'};
+var loadTimer=null,LISTS={tasks:'taskList',guests:'guestList',budget:'budgetList',vendors:'vendorList'};
 function loaded(snap){if(snap&&snap.metadata&&snap.metadata.fromCache)return;clearTimeout(loadTimer);
   if(statusEl.textContent.indexOf('Φόρτωση')===0||statusEl.textContent.indexOf('αργούν')>=0)setStatus(canWrite?'':'Βλέπετε τα δεδομένα χωρίς δικαίωμα αλλαγών.')}
 function start(){

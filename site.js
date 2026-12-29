@@ -44,6 +44,7 @@ function renderGuest(){var all=named(),arr=all.slice(),mode=$('sort').value;
       av.appendChild(el('span','',h.rooms!=null?'από '+h.rooms+' δωμάτια ελεύθερα':(h.free===1?'δωμάτιο ελεύθερο':'δωμάτια ελεύθερα')))}
     av.appendChild(el('span','pill '+s.k,s.t));b.appendChild(av);
     var dl=el('dl','facts');
+    if(h.rooms!=null){dl.appendChild(el('dt','','Μέγεθος'));dl.appendChild(el('dd','',h.rooms+(h.rooms===1?' δωμάτιο':' δωμάτια')+(h.beds!=null?' · '+h.beds+' κλίνες':'')))}
     if(h.price!=null){dl.appendChild(el('dt','','Τιμή'));dl.appendChild(el('dd','','από '+h.price+' € τη βραδιά'))}
     if(h.phone){dl.appendChild(el('dt','','Τηλέφωνο'));var dd=el('dd'),a=el('a','',h.phone);a.href='tel:'+String(h.phone).replace(/[^\d+]/g,'');dd.appendChild(a);dl.appendChild(dd)}
     if(dl.children.length)b.appendChild(dl);
@@ -190,6 +191,19 @@ function seedNow(btn){if(!db||!admin||!loaded||seeding)return;
 /* Την πρώτη φορά που μπαίνει διαχειριστής και η λίστα είναι άδεια, η έτοιμη λίστα μπαίνει μόνη της. */
 function maybeSeed(){if(admin&&loaded&&siteLoaded&&!seeding&&live.size===0&&!site.seeded)seedNow($('seedHotels'))}
 $('seedHotels').addEventListener('click',function(){seedNow(this)});
+/* Επίσημα στοιχεία από το μητρώο του Ξενοδοχειακού Επιμελητηρίου (δωμάτια, κλίνες, ιστοσελίδα). Μπαίνουν μία φορά και δεν πατάνε ό,τι έχει γράψει το ζευγάρι. */
+var XEE={'orizontes tzoumerkon hotel resort':[12,26,'https://www.orizontestzoumerkon.gr'],'anavasi mountain resort':[15,34,'https://www.anavasihotel.gr'],
+ 'archontiko vourloka':[5,10,''],'hotel tzoumerka':[20,38,''],'koferita hotel':[12,29,'https://www.koferitahotel.gr']};
+var PHILO=['Philoxenion','Τσόπελα','+30 2659 061000',39.5225199,21.1240938,'ChIJhUMiy-tZWRMRA6AiWk5BpIc',10,26,'https://philoxenion.com'];
+var xeeBusy=false;
+function maybeXee(){if(!(admin&&loaded&&siteLoaded)||xeeBusy||seeding||site.xee1||live.size===0)return;xeeBusy=true;var t=Date.now(),jobs=[],hasPhilo=false;
+  live.forEach(function(h,id){var k=String(h.name||'').trim().toLowerCase();if(k.indexOf('philoxenion')===0||k.indexOf('φιλοξ')===0)hasPhilo=true;
+    var x=XEE[k];if(!x)return;var p={beds:x[1],updated:t};if(h.rooms==null)p.rooms=x[0];if(!h.url&&x[2])p.url=x[2];
+    jobs.push(db.doc(PUB+'hotels/'+id).update(p))});
+  if(!hasPhilo){var x=PHILO;jobs.push(db.collection(PUB+'hotels').doc().set({name:x[0],village:x[1],rooms:x[6],beds:x[7],free:null,price:null,minutes:null,phone:x[2],url:x[8],
+    maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+' '+x[1])+'&query_place_id='+x[5],guestNote:'',photo:'',lat:x[3],lng:x[4],created:t,updated:t}))}
+  Promise.all(jobs).then(function(){return db.doc(PUB+'settings/site').set({xee1:true},{merge:true})}).catch(fail).then(function(){xeeBusy=false})}
+
 $('addHotel').addEventListener('click',function(){if(!db||!admin)return;var ref=db.collection(PUB+'hotels').doc();pendingFocus=ref.id;
   write('h/'+ref.id,function(){return ref.set({name:'',village:'',rooms:null,free:null,price:null,minutes:null,phone:'',url:'',maps:'',guestNote:'',photo:'',lat:null,lng:null,created:Date.now(),updated:Date.now()})})});
 
@@ -202,11 +216,11 @@ auth=firebase.auth();db=firebase.firestore();
 initMap();
 db.collection(PUB+'hotels').onSnapshot(function(snap){loaded=true;var m=new Map();
   snap.docs.forEach(function(d){var v=Object.assign({},d.data()||{});v.id=d.id;m.set(d.id,v)});live=m;
-  syncManage();if(!managing)renderGuest();renderMap();maybeSeed()},
+  syncManage();if(!managing)renderGuest();renderMap();maybeSeed();maybeXee()},
   function(){loaded=true;renderGuest()});
-db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};siteLoaded=true;renderMap();maybeSeed()},function(){});
+db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};siteLoaded=true;renderMap();maybeSeed();maybeXee()},function(){});
 
-function becomeAdmin(){admin=true;$('manageBtn').hidden=false;$('orgLink').hidden=false;syncManage();maybeSeed();
+function becomeAdmin(){admin=true;$('manageBtn').hidden=false;$('orgLink').hidden=false;syncManage();maybeSeed();maybeXee();
   db.collection(PRIV+'hotelnotes').onSnapshot(function(snap){notes=new Map();snap.docs.forEach(function(d){notes.set(d.id,(d.data()||{}).note||'')});
     rows.forEach(function(r,id){setVal(r.f.inote,notes.get(id)||'')})},function(){})}
 $('signIn').addEventListener('click',function(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){var c=e&&e.code;

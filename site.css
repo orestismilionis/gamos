@@ -40,7 +40,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 #manageBtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.card{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .card.s-good{border-top-color:var(--good)} .card.s-warn{border-top-color:var(--warn)} .card.s-bad{border-top-color:var(--bad)}
 .card.flash{outline:3px solid var(--accent)}
 .card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--fill)}
@@ -55,7 +55,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .facts dt{color:var(--muted)} .facts dd{margin:0;overflow-wrap:anywhere}
 .gnote{margin:0;padding:8px 10px;background:var(--fill);border-radius:6px;font-size:.92rem;overflow-wrap:anywhere}
 .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
-.links a{padding:6px 12px;border:1px solid var(--accent);border-radius:6px;text-decoration:none;font-weight:500;font-size:.92rem}
+.links a,.links button{padding:9px 14px;min-height:40px;border:1px solid var(--accent);border-radius:6px;text-decoration:none;font-weight:500;font-size:.92rem;color:var(--accent);background:var(--surface);display:inline-flex;align-items:center}
 .links a.main{background:var(--accent);color:var(--accent-ink)}
 .upd{color:var(--muted);font-size:.8rem;margin:0}
 .empty{margin:0;padding:28px 16px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center}
@@ -86,3 +86,15 @@ textarea{resize:vertical;min-height:38px}
 .pop strong{font-size:15px}.pop-sub{color:var(--muted)}.pop-st{font-weight:600}
 .pop-links{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .pop-links .btn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);text-decoration:none;cursor:pointer}
+
+.sharebar{margin:0}
+#share{border-color:var(--accent);color:var(--accent);font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:7px 14px;min-height:38px;font-size:.92rem;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.ph{aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
+  background:linear-gradient(135deg,hsl(var(--h) 55% 38%),hsl(calc(var(--h) - 8) 62% 60%))}
+.ph-l{font:400 4rem/1 var(--display)}
+.ph-v{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.card .dist{margin:-6px 0 0;color:var(--muted);font-size:.85rem}
+@media (max-width:640px){#map{height:340px}.links a,.links button{flex:1 1 calc(50% - 5px);justify-content:center}.bar .right{margin-left:0}}

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=GFS+Didot&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="site.css?v=202612291437">
+<link rel="stylesheet" href="site.css?v=202612292358">
 </head>
 <body>
 <main>
@@ -27,6 +27,7 @@
   </dl>
 </header>
 <p class="lead">Τα καταλύματα που προτείνουμε στα Πράμαντα και στα γύρω χωριά των Τζουμέρκων. Κλείστε απευθείας με το κατάλυμα, από το τηλέφωνο ή την ιστοσελίδα του.</p>
+<p class="sharebar"><button type="button" id="share">Στείλτε τη σελίδα</button></p>
 
 <p class="note" id="status" role="status" hidden></p>
 <p class="note pick" id="pickNote" hidden></p>
@@ -36,6 +37,8 @@
   <p class="legend"><span class="dot good"></span>Διαθέσιμα <span class="dot warn"></span>Τελευταία δωμάτια <span class="dot bad"></span>Πλήρες <span class="dot wed"></span>Ο γάμος</p>
 </section>
 
+<div class="chips" id="chips" role="group" aria-label="Χωριό" hidden></div>
+
 <div class="bar">
   <span class="sum" id="sum"></span>
   <div class="right">
@@ -43,7 +46,7 @@
     <label for="sort">Ταξινόμηση
       <select id="sort">
         <option value="free">Πρώτα τα διαθέσιμα</option>
-        <option value="near">Πιο κοντά στην πλατεία</option>
+        <option value="near">Πιο κοντά στον γάμο</option>
         <option value="price">Χαμηλότερη τιμή</option>
       </select>
     </label>
@@ -78,7 +81,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="organosi/config.js?v=202612291437"></script>
-<script src="site.js?v=202612291437"></script>
+<script src="organosi/config.js?v=202612292358"></script>
+<script src="site.js?v=202612292358"></script>
 </body>
 </html>

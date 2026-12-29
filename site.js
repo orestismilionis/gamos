@@ -17,6 +17,20 @@ var PUB='public/main/',PRIV='weddings/main/';
 var DEFAULT_CENTER=[39.523,21.100]; /* περίπου τα Πράμαντα· το ακριβές σημείο το ορίζει το ζευγάρι */
 
 /* ---------- guest view ---------- */
+var villageFilter='';
+function km(h){if(site.lat==null||site.lng==null||h.lat==null||h.lng==null)return null;var r=Math.PI/180,a=Math.sin((h.lat-site.lat)*r/2),b=Math.sin((h.lng-site.lng)*r/2);
+  return 12742*Math.asin(Math.sqrt(a*a+Math.cos(site.lat*r)*Math.cos(h.lat*r)*b*b))}
+function kmText(d){return d<0.15?'δίπλα στον γάμο':'περίπου '+(d<10?d.toFixed(1).replace('.',','):Math.round(d))+' χλμ από τον γάμο, σε ευθεία'}
+function near(h){return h.minutes!=null?h.minutes:(km(h)!=null?km(h)*4:Infinity)}
+function dirUrl(h){var u='https://www.google.com/maps/dir/?api=1&destination=',m=/query_place_id=([\w-]+)/.exec(h.maps||'');
+  u+=(h.lat!=null&&h.lng!=null)?h.lat+','+h.lng:encodeURIComponent(h.name+' '+(h.village||'Πράμαντα'));return m?u+'&destination_place_id='+m[1]:u}
+function hue(t){var n=0;t=String(t||'');for(var i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))%997;return 198+n%28}
+function telHref(p){return 'tel:'+String(p).replace(/[^\d+]/g,'')}
+function renderChips(all){var box=$('chips'),count={};all.forEach(function(h){var v=h.village||'';if(v)count[v]=(count[v]||0)+1});
+  var vs=Object.keys(count).sort(function(a,b){return count[b]-count[a]||a.localeCompare(b,'el')});
+  if(villageFilter&&!count[villageFilter])villageFilter='';box.hidden=vs.length<2;box.textContent='';if(vs.length<2)return;
+  [''].concat(vs).forEach(function(v){var b=el('button','chip',v?v+' '+count[v]:'Όλα '+all.length);b.type='button';b.setAttribute('aria-pressed',String(villageFilter===v));
+    b.addEventListener('click',function(){villageFilter=v;renderGuest()});box.appendChild(b)})}
 function state(h){if(h.free==null)return{k:'none',t:'Ρωτήστε το κατάλυμα'};
   if(h.free<=0)return{k:'bad',t:'Πλήρες'};if(h.free<=2)return{k:'warn',t:'Τελευταία δωμάτια'};return{k:'good',t:'Διαθέσιμα'}}
 function rank(h){return h.free==null?1:(h.free>0?0:2)}
@@ -25,20 +39,23 @@ function named(){return Array.from(live.values()).filter(function(h){return h&&h
 function mapsUrl(h){var m=webUrl(h.maps);if(m)return m;
   if(h.lat!=null&&h.lng!=null)return 'https://www.google.com/maps?q='+h.lat+','+h.lng;
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.name+' '+(h.village||'Πράμαντα'))}
-function renderGuest(){var all=named(),arr=all.slice(),mode=$('sort').value;
+function renderGuest(){var all=named(),arr=all.slice(),mode=$('sort').value;renderChips(all);
+  if(villageFilter)arr=arr.filter(function(h){return h.village===villageFilter});
   if($('onlyFree').checked)arr=arr.filter(function(h){return h.free==null||h.free>0});
   arr.sort(function(a,b){
-    if(mode==='near')return inf(a.minutes)-inf(b.minutes)||rank(a)-rank(b);
+    if(mode==='near')return near(a)-near(b)||rank(a)-rank(b);
     if(mode==='price')return inf(a.price)-inf(b.price)||rank(a)-rank(b);
-    return rank(a)-rank(b)||inf(a.minutes)-inf(b.minutes)||String(a.name).localeCompare(String(b.name),'el')});
+    return rank(a)-rank(b)||near(a)-near(b)||String(a.name).localeCompare(String(b.name),'el')});
   var list=$('list');list.textContent='';
   arr.forEach(function(h){var s=state(h),c=el('article','card s-'+s.k);c.id='card-'+h.id;
     if(typeof h.photo==='string'&&h.photo.indexOf('data:image/')===0){var im=el('img');im.src=h.photo;im.alt='Φωτογραφία: '+h.name;im.loading='lazy';c.appendChild(im)}
+    else{var ph=el('div','ph');ph.style.setProperty('--h',hue(h.village||h.name));ph.appendChild(el('span','ph-l',String(h.name).trim().charAt(0).toUpperCase()));if(h.village)ph.appendChild(el('span','ph-v',h.village));ph.setAttribute('aria-hidden','true');c.appendChild(ph)}
     var b=el('div','body');c.appendChild(b);
     b.appendChild(el('h2','',h.name));
     var where=[];if(h.village)where.push(h.village);
     if(h.minutes!=null)where.push(h.minutes<=0?'στην πλατεία':h.minutes+' λεπτά από την πλατεία');
     if(where.length)b.appendChild(el('p','where',where.join(' · ')));
+    var d=km(h);if(d!=null)b.appendChild(el('p','dist',kmText(d)));
     var av=el('div','avail');
     if(h.free!=null){av.appendChild(el('b','',String(Math.max(h.free,0))));
       av.appendChild(el('span','',h.rooms!=null?'από '+h.rooms+' δωμάτια ελεύθερα':(h.free===1?'δωμάτιο ελεύθερο':'δωμάτια ελεύθερα')))}
@@ -46,12 +63,14 @@ function renderGuest(){var all=named(),arr=all.slice(),mode=$('sort').value;
     var dl=el('dl','facts');
     if(h.rooms!=null){dl.appendChild(el('dt','','Μέγεθος'));dl.appendChild(el('dd','',h.rooms+(h.rooms===1?' δωμάτιο':' δωμάτια')+(h.beds!=null?' · '+h.beds+' κλίνες':'')))}
     if(h.price!=null){dl.appendChild(el('dt','','Τιμή'));dl.appendChild(el('dd','','από '+h.price+' € τη βραδιά'))}
-    if(h.phone){dl.appendChild(el('dt','','Τηλέφωνο'));var dd=el('dd'),a=el('a','',h.phone);a.href='tel:'+String(h.phone).replace(/[^\d+]/g,'');dd.appendChild(a);dl.appendChild(dd)}
+    if(h.phone){dl.appendChild(el('dt','','Τηλέφωνο'));var dd=el('dd'),a=el('a','',h.phone);a.href=telHref(h.phone);dd.appendChild(a);dl.appendChild(dd)}
     if(dl.children.length)b.appendChild(dl);
     if(h.guestNote)b.appendChild(el('p','gnote',h.guestNote));
     var links=el('div','links'),u=webUrl(h.url);
-    if(u){var w=el('a','main','Ιστοσελίδα');w.href=u;w.target='_blank';w.rel='noopener';links.appendChild(w)}
-    var m=el('a','','Χάρτης');m.href=mapsUrl(h);m.target='_blank';m.rel='noopener';links.appendChild(m);
+    if(h.phone){var t=el('a','main','Κλήση');t.href=telHref(h.phone);links.appendChild(t)}
+    var g=el('a',h.phone?'':'main','Οδηγίες');g.href=dirUrl(h);g.target='_blank';g.rel='noopener';links.appendChild(g);
+    if(u){var w=el('a','','Ιστοσελίδα');w.href=u;w.target='_blank';w.rel='noopener';links.appendChild(w)}
+    if(map&&h.lat!=null&&h.lng!=null){var sm=el('button','','Στον χάρτη');sm.type='button';sm.addEventListener('click',function(){focusPin(h.id)});links.appendChild(sm)}
     b.appendChild(links);
     if(h.updated){var up=fmtDate(h.updated);if(up)b.appendChild(el('p','upd','Ενημερώθηκε '+up))}
     list.appendChild(c)});
@@ -60,11 +79,15 @@ function renderGuest(){var all=named(),arr=all.slice(),mode=$('sort').value;
   if(all.length&&known)s+=' · '+(freeRooms===1?'1 ελεύθερο δωμάτιο':freeRooms+' ελεύθερα δωμάτια');
   $('sum').textContent=s;
   var emp=$('empty');emp.hidden=arr.length>0;
-  emp.textContent=all.length?'Κανένα κατάλυμα δεν έχει ελεύθερα δωμάτια αυτή τη στιγμή.':(loaded?'Τα καταλύματα θα ανακοινωθούν σύντομα.':'Φόρτωση καταλυμάτων…')}
+  emp.textContent=all.length?'Κανένα κατάλυμα δεν ταιριάζει με τα φίλτρα που διαλέξατε.':(loaded?'Τα καταλύματα θα ανακοινωθούν σύντομα.':'Φόρτωση καταλυμάτων…')}
+$('share').addEventListener('click',function(){var b=this,u=location.origin+location.pathname,done=function(t){b.textContent=t;setTimeout(function(){b.textContent='Στείλτε τη σελίδα'},2500)};
+  if(navigator.share){navigator.share({title:document.title,text:'Πού θα μείνετε για τον γάμο στα Πράμαντα',url:u}).catch(function(){});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){done('Ο σύνδεσμος αντιγράφηκε')},function(){done(u)});else done(u)});
 $('sort').addEventListener('change',renderGuest);$('onlyFree').addEventListener('change',renderGuest);
 
 /* ---------- map ---------- */
-var map=null,layer=null,picking=null,fitted=false;
+var map=null,layer=null,picking=null,fitted=false,marks=new Map();
+function focusPin(id){var mk=marks.get(id);if(!map||!mk)return;$('mapBox').scrollIntoView({behavior:'smooth',block:'center'});map.setView(mk.getLatLng(),Math.max(map.getZoom(),16));mk.openPopup()}
 var COLORS={good:'#2f7d4f',warn:'#a86a12',bad:'#b03a34',none:'#55657c'};
 function initMap(){if(map||!window.L)return;$('mapBox').hidden=false;
   map=L.map('map',{scrollWheelZoom:false}).setView(DEFAULT_CENTER,13);
@@ -79,15 +102,15 @@ function popup(h,s){var b=el('div','pop');b.appendChild(el('strong',null,h.name)
   if(h.village)b.appendChild(el('div','pop-sub',h.village));
   b.appendChild(el('div','pop-st',h.free!=null?Math.max(h.free,0)+' ελεύθερα δωμάτια':s.t));
   if(h.phone){var t=el('a',null,h.phone);t.href='tel:'+h.phone.replace(/[^+\d]/g,'');b.appendChild(t)}
-  var row=el('div','pop-links'),g=el('a','btn',"Google Maps");g.href=mapsUrl(h);g.target='_blank';g.rel='noopener';row.appendChild(g);
+  var row=el('div','pop-links'),g=el('a','btn','Οδηγίες');g.href=dirUrl(h);g.target='_blank';g.rel='noopener';row.appendChild(g);
   var c=$('card-'+h.id);if(c&&!managing){var d=el('button','btn','Λεπτομέρειες');d.type='button';d.addEventListener('click',function(){map.closePopup();c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(function(){c.classList.remove('flash')},1600)});row.appendChild(d)}
   b.appendChild(row);return b}
-function renderMap(){if(!map)return;layer.clearLayers();var pts=[];
+function renderMap(){if(!map)return;layer.clearLayers();marks.clear();var pts=[];
   if(site.lat!=null&&site.lng!=null){pts.push([site.lat,site.lng]);
     L.circleMarker([site.lat,site.lng],{radius:11,color:'#fff',weight:3,fillColor:'#1d5fb0',fillOpacity:1}).bindTooltip('Ο γάμος',{permanent:true,direction:'top',offset:[0,-10]}).addTo(layer)}
   named().forEach(function(h){if(h.lat==null||h.lng==null)return;pts.push([h.lat,h.lng]);var s=state(h);
     var mk=L.marker([h.lat,h.lng],{icon:pin(COLORS[s.k]),title:h.name,riseOnHover:true}).addTo(layer);
-    mk.bindPopup(function(){return popup(h,s)},{maxWidth:260,closeButton:true});
+    mk.bindPopup(function(){return popup(h,s)},{maxWidth:260,closeButton:true});marks.set(h.id,mk);
     mk.on('click',function(){if(picking)mk.closePopup()})});
   if(pts.length&&!fitted&&!picking){fitted=true;if(pts.length===1)map.setView(pts[0],14);else map.fitBounds(pts,{padding:[40,40],maxZoom:15})}}
 function startPick(p,label){if(!map){setStatus('Ο χάρτης δεν φόρτωσε, οπότε δεν μπορεί να οριστεί θέση. Ανανεώστε τη σελίδα.',true);return}
@@ -218,7 +241,7 @@ db.collection(PUB+'hotels').onSnapshot(function(snap){loaded=true;var m=new Map(
   snap.docs.forEach(function(d){var v=Object.assign({},d.data()||{});v.id=d.id;m.set(d.id,v)});live=m;
   syncManage();if(!managing)renderGuest();renderMap();maybeSeed();maybeXee()},
   function(){loaded=true;renderGuest()});
-db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};siteLoaded=true;renderMap();maybeSeed();maybeXee()},function(){});
+db.doc(PUB+'settings/site').onSnapshot(function(snap){site=snap.exists?(snap.data()||{}):{};siteLoaded=true;if(!managing)renderGuest();renderMap();maybeSeed();maybeXee()},function(){});
 
 function becomeAdmin(){admin=true;$('manageBtn').hidden=false;$('orgLink').hidden=false;syncManage();maybeSeed();maybeXee();
   db.collection(PRIV+'hotelnotes').onSnapshot(function(snap){notes=new Map();snap.docs.forEach(function(d){notes.set(d.id,(d.data()||{}).note||'')});
